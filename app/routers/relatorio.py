@@ -56,7 +56,7 @@ def gerar_relatorio_pdf(
     title_style = styles["Heading1"]
 
     # Título
-    title = Paragraph("Relatório de Inventários RFID", title_style)
+    title = Paragraph(f"Relatório de Inventário{'' if filters.conferencia_id else 's'} RFID", title_style)
     elements.append(title)
     elements.append(Spacer(1, 0.3 * inch))
 
@@ -70,10 +70,10 @@ def gerar_relatorio_pdf(
                 conf.funcionario_username,
                 conf.status.upper(),
                 conf.iniciada_em.strftime("%d/%m/%Y %H:%M"),
-                conf.finalizada_em.strftime("%d/%m/%Y %H:%M") if conf.finalizada_em else "-",
+                conf.finalizada_em.strftime("%d/%m/%Y %H:%M") if conf.finalizada_em else '-',
                 str(conf.duracao_minutos) if conf.duracao_minutos else "-",
-                str(conf.total_leituras),
                 str(conf.total_pecas),
+                str(conf.total_leituras),
             ]
         )
 
@@ -116,19 +116,20 @@ def gerar_relatorio_pdf(
     elements.append(table)
 
     # Adicionar estatísticas no final
-    metricas = get_metricas_gerais(db, filters)
-    elements.append(Spacer(1, 0.5 * inch))
+    if not filters.conferencia_id:
+        metricas = get_metricas_gerais(db, filters)
+        elements.append(Spacer(1, 0.5 * inch))
 
-    stats_text = f"""
-    <b>Estatísticas Gerais:</b><br/>
-    Total de Inventários: {metricas.total_conferencias}<br/>
-    Finalizados: {metricas.conferencias_finalizadas}<br/>
-    Cancelados: {metricas.conferencias_canceladas}<br/>
-    Em Andamento: {metricas.conferencias_em_andamento}<br/>
-    Tempo Médio: {metricas.tempo_medio_geral_minutos:.2f} minutos
-    """
-    stats = Paragraph(stats_text, styles["Normal"])
-    elements.append(stats)
+        stats_text = f"""
+        <b>Estatísticas Gerais:</b><br/>
+        Total de Inventários: {metricas.total_conferencias}<br/>
+        Finalizados: {metricas.conferencias_finalizadas}<br/>
+        Cancelados: {metricas.conferencias_canceladas}<br/>
+        Em Andamento: {metricas.conferencias_em_andamento}<br/>
+        Tempo Médio: {metricas.tempo_medio_geral_minutos:.2f} minutos
+        """
+        stats = Paragraph(stats_text, styles["Normal"])
+        elements.append(stats)
 
     # Construir PDF
     doc.build(elements)

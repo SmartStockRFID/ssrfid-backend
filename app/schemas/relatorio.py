@@ -5,9 +5,9 @@ from pydantic import BaseModel, Field
 
 class DashboardFilters(BaseModel):
     """Filtros para o dashboard de métricas."""
-
     data_inicio: datetime | None = Field(None)
     data_fim: datetime | None = Field(None)
+    conferencia_id: int | None = Field(None)
 
 
 class FuncionarioMetricas(BaseModel):

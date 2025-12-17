@@ -52,3 +52,15 @@ def inativar_usuario(db: Session, usuario_id: int) -> Usuario | None:
     db.commit()
     db.refresh(usuario)
     return usuario
+
+def ativar_usuario(db: Session, usuario_id: int) -> Usuario | None:
+    usuario = db.query(Usuario).filter(Usuario.id == usuario_id).first()
+    if not usuario:
+        return None
+    if usuario.is_active:
+        return usuario
+    usuario.is_active = True
+    db.add(usuario)
+    db.commit()
+    db.refresh(usuario)
+    return usuario

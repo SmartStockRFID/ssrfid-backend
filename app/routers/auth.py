@@ -98,5 +98,6 @@ def get_usuario_atual(current_user: Usuario = Depends(get_current_user)):
     return UsuarioOut(
         id=current_user.id,
         username=current_user.username,
+        is_active=current_user.is_active,
         role=current_user.role,
     )

@@ -101,6 +101,18 @@ def cancelar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = D
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
 
 
+@router.put("/{conferencia_id}/reabrir", response_model=ConferenciaMinimalOut)
+def cancelar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = Depends(get_db)):
+    """Reabre uma conferência, mudando seu status para 'INICIADA'."""
+    conferencia_found = get_conferencia_by_id(db, conferencia_id)
+    if not conferencia_found:
+        raise ConferenciaNotFound()
+    if conferencia_found.status == StatusConferencia.INICIADA:
+        raise ConferenciaAlreadyClosed()
+    mudar_status_conferencia(db, conferencia_found, StatusConferencia.INICIADA)
+    return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
+
+
 @router.get("", response_model=list[ConferenciaMinimalOut])
 def listar_conferencia(user: CurrentUser, db: Session = Depends(get_db)):
     """Lista todas as conferências."""
