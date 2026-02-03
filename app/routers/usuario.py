@@ -3,7 +3,13 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_admin_user
 from app.core.exceptions import UserAlreadyRegistered, UserNotFound
-from app.crud.usuario import create_usuario, get_usuario_by_username, get_usuarios, inativar_usuario
+from app.crud.usuario import (
+    create_usuario,
+    get_usuario_by_username,
+    get_usuarios,
+    inativar_usuario,
+    ativar_usuario,
+)
 from app.database import get_db
 from app.schemas.auth import AdminUser
 from app.schemas.usuario import UsuarioCreate, UsuarioOut
@@ -54,4 +60,19 @@ def inativar_usuario_route(
         raise UserNotFound()
     if not usuario.is_active:
         return usuario
+    return usuario
+
+
+@router.put("/{usuario_id}/ativar", response_model=UsuarioOut)
+def ativar_usuario_route(
+    usuario_id: int,
+    user: AdminUser,
+    db: Session = Depends(get_db),
+):
+    """
+    Ativa um usuário dado seu ID
+    """
+    usuario = ativar_usuario(db, usuario_id)
+    if not usuario:
+        raise UserNotFound()
     return usuario

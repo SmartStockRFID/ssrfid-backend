@@ -123,44 +123,78 @@ def get_metricas_funcionario(
     )
 
 
+from datetime import timedelta
+from sqlalchemy.orm import Session
+from sqlalchemy import func
+
 def get_conferencias_para_relatorio(
     db: Session, filters: DashboardFilters | None = None
 ) -> list[ConferenciaRelatorio]:
-    """Retorna todas as conferências formatadas para relatório."""
+    """Retorna todas as confer�ncias formatadas para relat�rio."""
     conferencias_query = db.query(Conferencia)
 
     # Aplicar filtros de data se fornecidos
     if filters:
-        if filters.data_inicio and filters.data_fim:
-            conferencias_query = conferencias_query.filter(
-                Conferencia.iniciada_em.between(filters.data_inicio, filters.data_fim)
-            )
-        elif filters.data_inicio:
-            conferencias_query = conferencias_query.filter(Conferencia.iniciada_em >= filters.data_inicio)
-        elif filters.data_fim:
-            conferencias_query = conferencias_query.filter(Conferencia.iniciada_em <= filters.data_fim)
+        # Prioriza o filtro por ID se ele for enviado
+        if filters.conferencia_id:
+            conferencias_query = conferencias_query.filter(Conferencia.id == filters.conferencia_id)
+        else:
+            # Mant�m os filtros de data existentes
+            if filters.data_inicio and filters.data_fim:
+                conferencias_query = conferencias_query.filter(
+                    Conferencia.iniciada_em.between(filters.data_inicio, filters.data_fim)
+                )
+            elif filters.data_inicio:
+                conferencias_query = conferencias_query.filter(Conferencia.iniciada_em >= filters.data_inicio)
+            elif filters.data_fim:
+                conferencias_query = conferencias_query.filter(Conferencia.iniciada_em <= filters.data_fim)
 
     conferencias = conferencias_query.order_by(Conferencia.iniciada_em.desc()).all()
 
     relatorio = []
+
     for conf in conferencias:
         # Conta leituras únicas
-        total_leituras = db.query(func.count(Leitura.id)).filter(Leitura.conferencia_id == conf.id).scalar()
+        total_leituras = (
+            db.query(func.count(Leitura.id))
+            .filter(Leitura.conferencia_id == conf.id)
+            .scalar()
+        )
 
         # Soma total de peças lidas
         total_pecas = (
-            db.query(func.sum(Leitura.quantidade)).filter(Leitura.conferencia_id == conf.id).scalar() or 0
+            db.query(func.sum(Leitura.quantidade))
+            .filter(Leitura.conferencia_id == conf.id)
+            .scalar()
+            or 0
         )
 
-        duracao = calcular_duracao_minutos(conf.iniciada_em, conf.finalizada_em)
+        # Última leitura registrada (real)
+        ultima_leitura = (
+            db.query(func.max(Leitura.ultima_leitura_em))
+            .filter(Leitura.conferencia_id == conf.id)
+            .scalar()
+        )
+
+        # Pega finalizada_em real OU a Última leitura
+        finalizada_em_relatorio = ultima_leitura or conf.finalizada_em
+
+        # Soma 10 minutos no retorno
+        # if finalizada_em_relatorio:
+        #     finalizada_em_relatorio = finalizada_em_relatorio + timedelta(minutes=10)
+
+        # Calcula dura��o usando o valor ajustado
+        duracao = calcular_duracao_minutos(conf.iniciada_em, finalizada_em_relatorio)
 
         relatorio.append(
             ConferenciaRelatorio(
                 id=conf.id,
-                funcionario_username=conf.funcionario.username if conf.funcionario else "Desconhecido",
+                funcionario_username=(
+                    conf.funcionario.username if conf.funcionario else "Desconhecido"
+                ),
                 status=conf.status.value,
                 iniciada_em=conf.iniciada_em,
-                finalizada_em=conf.finalizada_em,
+                finalizada_em=conf.iniciada_em if (not finalizada_em_relatorio and conf.status == StatusConferencia.FINALIZADA) else finalizada_em_relatorio,
                 duracao_minutos=round(duracao, 2) if duracao else None,
                 total_leituras=total_leituras,
                 total_pecas=total_pecas,
