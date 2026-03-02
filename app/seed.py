@@ -1,5 +1,6 @@
 import random
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import SessionLocal
@@ -37,6 +38,8 @@ def gerar_dados(qtd):
     db.commit()
     print("Tabela 'pecas' esvaziada.")
 
+    user_id = db.execute(text("SELECT id FROM usuarios LIMIT 1")).first()
+
     usados = set()
     pecas_criadas = 0
     for i in range(1, qtd + 1):
@@ -53,6 +56,7 @@ def gerar_dados(qtd):
             codigo_produto=codigo_produto,
             descricao=descricao,
             localizacao=localizacao,
+            created_by=user_id[0],
         )
         db.add(peca)
         pecas_criadas += 1
