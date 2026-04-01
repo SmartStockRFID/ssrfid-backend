@@ -1,87 +1,80 @@
-# Estoque Toyota Newland - Backend
+🌎 [English](README.md) | 🇧🇷 [Português](README.pt-br.md)
 
-Sistema de gerenciamento de estoque de peças Toyota, desenvolvido com FastAPI, SQLAlchemy e PostgreSQL. Inclui autenticação JWT, CRUD de peças e etiquetas, busca avançada, integração com interface Tkinter para testes locais e scripts de administração e migração de banco de dados.
+# Inventory Control API - (Smart Stock Project)
 
-## Principais Funcionalidades
-- **API RESTful** com FastAPI
-- **Banco de dados PostgreSQL** via SQLAlchemy
-- **CRUD completo** para peças e etiquetas
-- **Busca por nome** e por RFID UID
-- **Autenticação JWT** (usuário e admin)
-- **Criação automática do usuário admin** ao rodar o seed
-- **Interface Tkinter** para testes locais
-- **Scripts de migração** para atualização automática do banco sem perda de dados
+API for inventory management with support for products and RFID tags.
 
-## Estrutura de Pastas
+Developed with FastAPI, SQLAlchemy, and PostgreSQL, including JWT authentication and scripts for database administration and migration.
+
+## Key Features
+- **JWT Authentication** (user and admin)
+- **CRUD for products and inventory**
+- **Database migration scripts**
+- **Tkinter Interface** for local testing
+
+## Folder Structure
+
 ```
 app/
-  ├── main.py            # Inicialização FastAPI
-  ├── database.py        # Conexão e sessão com o banco
-  ├── settings.py        # Configurações (POSTGRES_URL)
-  ├── models/            # Modelos SQLAlchemy (peca, etiqueta, usuario)
-  ├── schemas/           # Schemas Pydantic
-  ├── crud/              # Funções CRUD
-  ├── routers/           # Rotas FastAPI
-  ├── auth.py            # Autenticação JWT
-  ├── seed.py            # Popula peças, etiquetas e cria admin
-  ├── create_admin.py    # Script manual para admin
-  └── create_tables.py   # Criação e migração automática de tabelas
+├── main.py            # FastAPI initialization
+├── database.py        # Database connection and session
+├── settings.py        # Configurations (POSTGRES_URL)
+├── models/            # SQLAlchemy models (product, user)
+├── schemas/           # Pydantic schemas
+├── crud/              # CRUD functions
+├── routers/           # FastAPI routes
+├── auth.py            # JWT Authentication
+├── seed.py            # Seed products, tags, and create admin
+└── cli/               # Script to create admin user and run `seed`
 
-tk_estoque.py            # Interface Tkinter
+tk_client/
+└── main.py            # Tkinter interface
 ```
 
-## Configuração
-1. **Crie o arquivo `.env` ou configure `app/settings.py`**
-   - Defina a variável `POSTGRES_URL` com sua string de conexão PostgreSQL.
 
-2. **Instale as dependências:**
+## Setup
+1. Create a `.env` file based on `.env.example` and add the necessary configurations:
+   ```bash
+   cp .env.example .env
+   ```
+
+2. **Install dependencies:**
+
    ```sh
    pip install -r requirements.txt
    ```
 
-3. **Crie as tabelas e garanta a migração automática:**
+3. **Create the admin user**
+
    ```sh
-   python -m app.create_tables
+   task cli createsuperuser
    ```
 
-4. **Popule o banco e crie o admin:**
+4. **(Optional) Populate the product database with mock data:**
+
    ```sh
-   python -m app.seed
-   # Usuário admin: admin / admin123
+   task cli seed
    ```
 
-5. **Inicie o servidor:**
+5. **Start the server:**
+
    ```sh
    uvicorn app.main:app --reload
    ```
 
-6. **(Opcional) Rode a interface Tkinter:**
+6. **(Optional) Run the Tkinter interface:**
+
    ```sh
-   python tk_estoque.py
+   python tk_client/main.py
    ```
 
-## Endpoints Principais
-- `POST /login` — Autenticação JWT
-- `GET /pecas/` — Listar peças
-- `GET /pecas/busca?nome=...` — Buscar peças por nome
-- `GET /pecas/{id}` — Buscar peça por ID
-- `POST /pecas/` — Criar peça
-- `PUT /pecas/{id}` — Atualizar peça
-- `DELETE /pecas/{id}` — Deletar peça
-- `GET /pecas/etiquetas/` — Listar etiquetas
-- `GET /pecas/etiquetas/{id}` — Buscar etiqueta por ID
-- `POST /pecas/etiquetas/` — Criar etiqueta
-- `PUT /pecas/etiquetas/{id}` — Atualizar etiqueta
-- `DELETE /pecas/etiquetas/{id}` — Deletar etiqueta
-- `POST /usuarios/` — Criar usuário (apenas admin)
+## Main Endpoints
 
-## Observações
-- O usuário admin é criado automaticamente ao rodar o `seed.py`.
-- O banco de dados deve estar acessível e configurado corretamente.
-- O frontend pode ser integrado via CORS (origem padrão: `http://localhost:3000`).
-- O script `create_tables.py` garante que a coluna `codigo_tipo` será adicionada automaticamente à tabela `pecas` sem perda de dados.
-- O modelo de dados foi atualizado: agora há tabelas separadas para Peça e Etiqueta, com OEM/RFID em Etiqueta e referência de categoria em Peça.
+* `POST /login` — JWT Authentication
+* `GET | GET/{id} /pecas` — List products
+* `POST | PATCH{id} | DELETE{id} /pecas` — Product mutations
+* `POST /usuarios` — Create user (only accessible to admin)
 
 ---
 
-Desenvolvido para controle de estoque Toyota Newland. Dúvidas? Abra uma issue ou entre em contato.
+Developed for the **Smart Stock** project within the **EmbarcaTech Program**.
