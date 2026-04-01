@@ -31,7 +31,7 @@ def criar_peca(user: AdminUser, peca: PecaCreate, db: Session = Depends(get_db))
     return create_peca(db, peca, created_by=user)
 
 
-@router.put("/{peca_id}", response_model=PecaOut)
+@router.patch("/{peca_id}", response_model=PecaOut)
 def atualizar_peca(user: AdminUser, peca_id: int, peca: PecaUpdate, db: Session = Depends(get_db)):
     db_peca = update_peca(db, peca_id, peca)
     if not db_peca:

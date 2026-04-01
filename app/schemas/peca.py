@@ -17,8 +17,11 @@ class PecaCreate(PecaBase):
     pass
 
 
-class PecaUpdate(PecaBase):
-    pass
+class PecaUpdate(BaseModel):
+    nome: str | None = None
+    codigo_produto: str | None = None
+    descricao: str | None = None
+    localizacao: str | None = None
 
 
 class PecaOut(PecaBase):
