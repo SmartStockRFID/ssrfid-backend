@@ -4,16 +4,17 @@ from tkinter import messagebox, ttk
 
 import requests
 
-API_URL = "http://localhost:8000/pecas"
-ETIQUETAS_URL = "http://localhost:8000/pecas/etiquetas"
-LOGIN_URL = "http://localhost:8000/auth/login"
-USUARIOS_URL = "http://localhost:8000/usuarios"
+BASE_URL = "http://localhost:8000"
+
+API_URL = f"{BASE_URL}/pecas"
+LOGIN_URL = f"{BASE_URL}/auth/login"
+USUARIOS_URL = f"{BASE_URL}/usuarios"
 
 
 class EstoqueApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Estoque Toyota Newland")
+        self.root.title("SmartStock Backend")
         self.root.geometry("900x500")
         self.token = None
         self.user_role = None
