@@ -15,10 +15,6 @@ def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
 
 
-def get_usuario_by_id(db: Session, id: str):
-    return db.query(Usuario).filter(Usuario.id == id).first()
-
-
 def get_usuario_by_username(db: Session, username: str) -> Usuario | None:
     return db.query(Usuario).filter(Usuario.username == username).first()
 
@@ -52,6 +48,7 @@ def inativar_usuario(db: Session, usuario_id: int) -> Usuario | None:
     db.commit()
     db.refresh(usuario)
     return usuario
+
 
 def ativar_usuario(db: Session, usuario_id: int) -> Usuario | None:
     usuario = db.query(Usuario).filter(Usuario.id == usuario_id).first()
