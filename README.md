@@ -161,7 +161,7 @@ See the [LICENSE](LICENSE) file for more details.
 
 This project was created and maintained by:
 
-  - **[Francisco Felipe](https://github.com/felipecastro-n)**
+  - **[Francisco Felipe do Nascimento Castro](https://github.com/felipecastro-n)**
   - **[Ryan Faustino Carvalho](https://github.com/Jpedro23)**
 
 -----
