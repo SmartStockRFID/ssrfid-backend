@@ -33,7 +33,7 @@ class TestConferencia:
     def test_iniciar_conferencia(self, client, admin_headers, stockist_user):
         """Testa início de nova conferência."""
         response = client.post(
-            "/conferencia/", json={"username_funcionario": stockist_user.username}, headers=admin_headers
+            "/conferencia", json={"username_funcionario": stockist_user.username}, headers=admin_headers
         )
 
         assert response.status_code == 200
@@ -44,7 +44,7 @@ class TestConferencia:
     def test_iniciar_conferencia_funcionario_inexistente(self, client, admin_headers):
         """Testa início de conferência com funcionário inexistente."""
         response = client.post(
-            "/conferencia/", json={"username_funcionario": "funcionario_inexistente"}, headers=admin_headers
+            "/conferencia", json={"username_funcionario": "funcionario_inexistente"}, headers=admin_headers
         )
 
         assert response.status_code == 404
@@ -54,14 +54,14 @@ class TestConferencia:
     ):
         """Testa que não é possível iniciar nova conferência quando já existe uma ativa."""
         response = client.post(
-            "/conferencia/", json={"username_funcionario": stockist_user.username}, headers=admin_headers
+            "/conferencia", json={"username_funcionario": stockist_user.username}, headers=admin_headers
         )
 
         assert response.status_code == 409
 
     def test_listar_conferencias(self, client, admin_headers, conferencia_criada):
         """Testa listagem de conferências."""
-        response = client.get("/conferencia/", headers=admin_headers)
+        response = client.get("/conferencia", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -210,6 +210,6 @@ class TestConferencia:
 
     def test_iniciar_conferencia_sem_autenticacao(self, client, stockist_user):
         """Testa que não é possível iniciar conferência sem autenticação."""
-        response = client.post("/conferencia/", json={"username_funcionario": stockist_user.username})
+        response = client.post("/conferencia", json={"username_funcionario": stockist_user.username})
 
         assert response.status_code == 401

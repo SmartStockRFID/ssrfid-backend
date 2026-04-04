@@ -11,6 +11,7 @@ from app.crud.usuario import get_usuario_by_username
 from app.models.conferencia import Conferencia, Evento, Leitura, StatusConferencia, TagLida
 from app.models.peca import Peca
 from app.schemas.conferencia import ConferenciaCreate, EventoCreate, LeituraCreate
+from app.schemas.shared import QueryParams
 
 
 def registrar_eventos_em_conferencia(
@@ -141,8 +142,8 @@ def get_events_from_conference(
     return result.scalars().all()
 
 
-def get_conferencias(session: Session) -> list[Conferencia]:
-    return session.query(Conferencia).all()
+def get_conferencias(session: Session, query_params: QueryParams) -> list[Conferencia]:
+    return session.query(Conferencia).order_by(-Conferencia.id if query_params.descending else Conferencia.id).all()
 
 
 def criar_conferencia(session: Session, nova_conferencia: ConferenciaCreate) -> Conferencia:

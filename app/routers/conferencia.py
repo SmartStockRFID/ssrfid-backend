@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi_filters import FilterValues, create_filters_from_model
 from sqlalchemy.orm import Session
 
@@ -33,7 +33,7 @@ from app.schemas.conferencia import (
     LeituraCreate,
     LeituraDetailsOut,
 )
-from app.schemas.shared import PaginatedResponse
+from app.schemas.shared import PaginatedResponse, QueryParams
 
 router = APIRouter(prefix="/conferencia", tags=["conferencia"])
 
@@ -102,7 +102,7 @@ def cancelar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = D
 
 
 @router.put("/{conferencia_id}/reabrir", response_model=ConferenciaMinimalOut)
-def cancelar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = Depends(get_db)):
+def reabrir_conferencia(conferencia_id: int, user: CurrentUser, db: Session = Depends(get_db)):
     """Reabre uma conferência, mudando seu status para 'INICIADA'."""
     conferencia_found = get_conferencia_by_id(db, conferencia_id)
     if not conferencia_found:
@@ -114,9 +114,13 @@ def cancelar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = D
 
 
 @router.get("", response_model=list[ConferenciaMinimalOut])
-def listar_conferencia(user: CurrentUser, db: Session = Depends(get_db)):
+def listar_conferencia(
+    user: CurrentUser,
+    db: Session = Depends(get_db),
+    query_params: QueryParams = Query(),
+):
     """Lista todas as conferências."""
-    conferencias = get_conferencias(db)
+    conferencias = get_conferencias(db, query_params)
     return [ConferenciaMinimalOut.from_conferencia_model(conferencia) for conferencia in conferencias]
 
 
