@@ -50,7 +50,12 @@ def login(
         "refresh_token": refresh_token,
         "access_expire": access_expire,
         "refresh_expire": refresh_expire,
-        "token_type": "bearer",
+        "user": UsuarioOut(
+            id=user.id,
+            username=user.username,
+            is_active=user.is_active,
+            role=user.role,
+        )
     }
 
 
@@ -88,7 +93,6 @@ def refresh_access_token(token_data: RefreshTokenRequest, db: Session = Depends(
         "refresh_token": refresh_token,
         "access_expire": access_expire,
         "refresh_expire": refresh_expire,
-        "token_type": "bearer",
     }
 
 

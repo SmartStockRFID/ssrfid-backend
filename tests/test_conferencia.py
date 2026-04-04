@@ -143,18 +143,18 @@ class TestConferencia:
 
         assert response.status_code == 404
 
-    def test_pegar_conferencia_ativa(self, client, conferencia_criada):
+    def test_pegar_conferencia_ativa(self, client, admin_headers, conferencia_criada):
         """Testa endpoint para pegar conferência ativa."""
-        response = client.get("/conferencia-ativa")
+        response = client.get("/conferencia-ativa", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
         assert data["id"] == conferencia_criada.id
         assert data["status"] == "iniciada"
 
-    def test_pegar_conferencia_ativa_sem_conferencia(self, client):
+    def test_pegar_conferencia_ativa_sem_conferencia(self, client, admin_headers):
         """Testa endpoint quando não há conferência ativa."""
-        response = client.get("/conferencia-ativa")
+        response = client.get("/conferencia-ativa", headers=admin_headers)
 
         assert response.status_code == 204
 

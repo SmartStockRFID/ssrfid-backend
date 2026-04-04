@@ -7,8 +7,8 @@ from app.schemas.auth import CurrentUser, AdminUser
 from app.schemas.peca import PecaCreate, PecaFilter, PecaOut, PecaUpdate
 
 router = APIRouter(
-    prefix="/pecas",
-    tags=["pecas"],
+    prefix="/produtos",
+    tags=["produtos"],
 )
 
 

@@ -16,7 +16,7 @@ Construída com **FastAPI**, **SQLAlchemy** e **PostgreSQL**.
 
 - **Autenticação JWT** com rotação de tokens
 - **Controle de acesso por perfil** — roles `admin` e `stockist`
-- **Gerenciamento de Peças** — CRUD completo com listagem filtrável
+- **Gerenciamento de Produtos** — CRUD completo com listagem filtrável
 - **Sessões de conferência de estoque** — iniciar, registrar leituras RFID, registrar eventos, encerrar ou cancelar
 - **Relatórios** — métricas de inventário e geração de PDF
 - **Migrações de banco de dados** via Alembic
@@ -89,7 +89,7 @@ docker compose -f local.yml run --rm fastapi task cli seed
 A API é dividida nos seguintes grupos de recursos:
 
 - **`/auth`** — Login, refresh de token e dados do usuário autenticado
-- **`/pecas`** — CRUD de peças (mutações restritas a `admin`)
+- **`/produtos`** — CRUD de produtos (mutações restritas a `admin`)
 - **`/conferencia`** — Sessões de conferência de estoque com leituras RFID e eventos
 - **`/relatorios`** — Métricas de inventário e exportação em PDF
 - **`/usuarios`** — Gerenciamento de usuários (restrito a `admin`)
@@ -98,17 +98,7 @@ Todos os endpoints requerem token `Bearer`, salvo indicação contrária. A docu
 
 ## Testes
 
-Os testes de integração rodam com banco SQLite em memória — sem dependências externas.
-
-```bash
-# Executar todos os testes
-task test
-
-# Executar com relatório de cobertura
-task test-cov
-```
-
-Após `task test-cov`, abra `htmlcov/index.html` para visualizar o relatório de cobertura.
+O projeto tem cobertura de testes de integração utilizando _pytest_. Acesse [`tests/README.md`](tests/README.md) para ver a documentação completa.
 
 ## Comandos Disponíveis
 
@@ -163,7 +153,7 @@ Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
 
 Este projeto foi criado e mantido por:
 
-- **[Francisco Felipe](https://github.com/felipecastro-n)**
+- **[Francisco Felipe do Nascimento Castro](https://github.com/felipecastro-n)**
 - **[Ryan Faustino Carvalho](https://github.com/Jpedro23)**
 ---
 

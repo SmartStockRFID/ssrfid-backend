@@ -11,7 +11,6 @@ class TestAuth:
         assert "refresh_token" in data
         assert "access_expire" in data
         assert "refresh_expire" in data
-        assert data["token_type"] == "bearer"
 
         # Valida que as datas de expiração são strings ISO format
         from datetime import datetime
@@ -84,7 +83,6 @@ class TestAuth:
         assert "refresh_token" in data
         assert "access_expire" in data
         assert "refresh_expire" in data
-        assert data["token_type"] == "bearer"
 
         # Valida formato ISO das datas
         from datetime import datetime
@@ -108,7 +106,6 @@ class TestAuth:
         assert "refresh_token" in data
         assert "access_expire" in data
         assert "refresh_expire" in data
-        assert data["token_type"] == "bearer"
 
         # Valida formato das datas
         from datetime import datetime

@@ -85,7 +85,7 @@ docker compose -f local.yml run --rm fastapi task cli seed
 The API is divided into the following resource groups:
 
   - **`/auth`** — Login, token refresh, and authenticated user data
-  - **`/pecas`** — Parts CRUD (mutations restricted to `admin`)
+  - **`/produtos`** — Products CRUD (mutations restricted to `admin`)
   - **`/conferencia`** — Stock checking sessions with RFID scans and events
   - **`/relatorios`** — Inventory metrics and PDF export
   - **`/usuarios`** — User management (restricted to `admin`)
@@ -94,17 +94,7 @@ All endpoints require a `Bearer` token unless stated otherwise. Complete interac
 
 ## Tests
 
-Integration tests run with an in-memory SQLite database — no external dependencies.
-
-```bash
-# Run all tests
-task test
-
-# Run with coverage report
-task test-cov
-```
-
-After running `task test-cov`, open `htmlcov/index.html` to view the coverage report.
+The project includes integration tests written with _pytest_. See [`tests/README.md`](tests/README.md) for full documentation.
 
 ## Available Commands
 

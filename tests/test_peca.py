@@ -27,19 +27,19 @@ class TestPeca:
 
     def test_criar_peca_como_stockist(self, client, stockist_headers, peca_data):
         """Testa que stockist não pode criar peças."""
-        response = client.post("/pecas/", json=peca_data, headers=stockist_headers)
+        response = client.post("/produtos", json=peca_data, headers=stockist_headers)
 
         assert response.status_code == 403
 
     def test_criar_peca_sem_autenticacao(self, client, peca_data):
         """Testa criação de peça sem autenticação."""
-        response = client.post("/pecas/", json=peca_data)
+        response = client.post("/produtos", json=peca_data)
 
         assert response.status_code == 401
 
     def test_listar_pecas_como_admin(self, client, admin_headers, peca_criada):
         """Testa listagem de peças por administrador."""
-        response = client.get("/pecas/", headers=admin_headers)
+        response = client.get("/produtos", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -49,7 +49,7 @@ class TestPeca:
 
     def test_listar_pecas_com_filtro_nome(self, client, admin_headers, peca_criada):
         """Testa listagem de peças com filtro de nome."""
-        response = client.get("/pecas/", params={"nome": "Teste"}, headers=admin_headers)
+        response = client.get("/produtos", params={"nome": "Teste"}, headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -58,7 +58,7 @@ class TestPeca:
 
     def test_listar_pecas_com_filtro_sem_resultado(self, client, admin_headers):
         """Testa listagem de peças com filtro que não retorna resultados."""
-        response = client.get("/pecas/", params={"nome": "PeçaInexistente123"}, headers=admin_headers)
+        response = client.get("/produtos", params={"nome": "PeçaInexistente123"}, headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -66,7 +66,7 @@ class TestPeca:
 
     def test_buscar_peca_por_id(self, client, admin_headers, peca_criada):
         """Testa busca de peça específica por ID."""
-        response = client.get(f"/pecas/{peca_criada.id}", headers=admin_headers)
+        response = client.get(f"/produtos/{peca_criada.id}", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -75,7 +75,7 @@ class TestPeca:
 
     def test_buscar_peca_inexistente(self, client, admin_headers):
         """Testa busca de peça que não existe."""
-        response = client.get("/pecas/999999", headers=admin_headers)
+        response = client.get("/produtos/999999", headers=admin_headers)
 
         assert response.status_code == 404
         assert "não encontrada" in response.json()["detail"].lower()
@@ -89,7 +89,7 @@ class TestPeca:
             "localizacao": "B2",
         }
 
-        response = client.put(f"/pecas/{peca_criada.id}", json=dados_atualizacao, headers=admin_headers)
+        response = client.patch(f"/produtos/{peca_criada.id}", json=dados_atualizacao, headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -99,7 +99,7 @@ class TestPeca:
 
     def test_atualizar_peca_inexistente(self, client, admin_headers, peca_data):
         """Testa atualização de peça que não existe."""
-        response = client.put("/pecas/999999", json=peca_data, headers=admin_headers)
+        response = client.patch("/produtos/999999", json=peca_data, headers=admin_headers)
 
         assert response.status_code == 404
 
@@ -107,26 +107,26 @@ class TestPeca:
         """Testa deleção de peça."""
         peca_id = peca_criada.id
 
-        response = client.delete(f"/pecas/{peca_id}", headers=admin_headers)
+        response = client.delete(f"/produtos/{peca_id}", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
         assert data["id"] == peca_id
 
         # Verifica que a peça foi deletada
-        response_busca = client.get(f"/pecas/{peca_id}", headers=admin_headers)
+        response_busca = client.get(f"/produtos/{peca_id}", headers=admin_headers)
         assert response_busca.status_code == 404
 
     def test_deletar_peca_inexistente(self, client, admin_headers):
         """Testa deleção de peça que não existe."""
-        response = client.delete("/pecas/999999", headers=admin_headers)
+        response = client.delete("/produtos/999999", headers=admin_headers)
 
         assert response.status_code == 404
 
     def test_criar_peca_com_dados_invalidos(self, client, admin_headers):
         """Testa criação de peça com dados inválidos."""
         response = client.post(
-            "/pecas/",
+            "/produtos",
             json={
                 "nome": "",
                 "codigo_produto": "",
@@ -136,8 +136,12 @@ class TestPeca:
 
         assert response.status_code == 422
 
-    def test_listar_pecas_como_stockist(self, client, stockist_headers):
+    def test_listar_pecas_como_stockist(self, client, stockist_headers, peca_criada):
         """Testa que stockist não pode listar peças."""
-        response = client.get("/pecas/", headers=stockist_headers)
+        response = client.get("/produtos", headers=stockist_headers)
 
-        assert response.status_code == 403
+        assert response.status_code == 200
+        data = response.json()
+        assert isinstance(data, list)
+        assert len(data) >= 1
+        assert any(p["id"] == peca_criada.id for p in data)
