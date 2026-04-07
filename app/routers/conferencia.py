@@ -11,6 +11,7 @@ from app.core.exceptions import (
 from app.crud.conferencia import (
     criar_conferencia,
     existe_conferencia_ativa,
+    finalizar_conferencia,
     get_conferencia_ativa,
     get_conferencia_by_id,
     get_conferencias,
@@ -85,7 +86,7 @@ def encerrar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = D
         raise ConferenciaNotFound()
     if conferencia_found.status != StatusConferencia.INICIADA:
         raise ConferenciaAlreadyClosed()
-    mudar_status_conferencia(db, conferencia_found, StatusConferencia.FINALIZADA)
+    finalizar_conferencia(db, conferencia_found, user)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
 
 
@@ -97,7 +98,7 @@ def cancelar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = D
         raise ConferenciaNotFound()
     if conferencia_found.status != StatusConferencia.INICIADA:
         raise ConferenciaAlreadyClosed()
-    mudar_status_conferencia(db, conferencia_found, StatusConferencia.CANCELADA)
+    mudar_status_conferencia(db, conferencia_found, user, StatusConferencia.CANCELADA)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
 
 
@@ -109,7 +110,7 @@ def reabrir_conferencia(conferencia_id: int, user: CurrentUser, db: Session = De
         raise ConferenciaNotFound()
     if conferencia_found.status == StatusConferencia.INICIADA:
         raise ConferenciaAlreadyClosed()
-    mudar_status_conferencia(db, conferencia_found, StatusConferencia.INICIADA)
+    mudar_status_conferencia(db, conferencia_found, user, StatusConferencia.INICIADA)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
 
 
@@ -128,8 +129,8 @@ def listar_conferencia(
 def readings_from_conference(
     id_conferencia: int,
     user: CurrentUser,
-    limit: int,
-    offset: int,
+    limit: int | None = 10,
+    offset: int | None = 1,
     db: Session = Depends(get_db),
     filters: FilterValues = Depends(
         create_filters_from_model(LeituraDetailsOut, exclude=["quantidade", "produto"])
@@ -164,8 +165,8 @@ def readings_from_conference(
 def events_from_conference(
     id_conferencia: int,
     user: CurrentUser,
-    limit: int,
-    offset: int,
+    limit: int = 10,
+    offset: int = 0,
     db: Session = Depends(get_db),
     filters: FilterValues = Depends(create_filters_from_model(EventoOut)),
 ):
@@ -178,10 +179,17 @@ def events_from_conference(
         limit=limit,
         offset=offset,
         id_conference=id_conferencia,
-    )
+    ) or []
     return PaginatedResponse(
         count=len(events),
-        items=[EventoOut(event) for event in events],
+        items=[
+            EventoOut(
+                id=evento.id,
+                tipo=evento.tipo_evento,
+                descricao=evento.descricao,
+                ocorreu_em=evento.ocorreu_em,
+            ) for evento in events
+        ],
         skip=offset,
         limit=limit,
     )

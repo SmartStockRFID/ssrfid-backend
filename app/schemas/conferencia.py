@@ -101,12 +101,14 @@ class ConferenciaMinimalOut(ConferenciaBase):
     id: int
     created_at: datetime.datetime
     status: StatusConferencia
+    finished_at: datetime.datetime | None
 
     @classmethod
     def from_conferencia_model(cls, nova_conferencia: Conferencia):
         return cls(
             id=nova_conferencia.id,
             created_at=nova_conferencia.created_at,
+            finished_at=nova_conferencia.finalizada_em,
             status=nova_conferencia.status,
             username_funcionario=nova_conferencia.funcionario.username,
         )
