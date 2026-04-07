@@ -123,9 +123,6 @@ def get_metricas_funcionario(
     )
 
 
-from datetime import timedelta
-from sqlalchemy.orm import Session
-from sqlalchemy import func
 
 def get_conferencias_para_relatorio(
     db: Session, filters: DashboardFilters | None = None
@@ -136,10 +133,10 @@ def get_conferencias_para_relatorio(
     # Aplicar filtros de data se fornecidos
     if filters:
         # Prioriza o filtro por ID se ele for enviado
-        if filters.conferencia_id:
-            conferencias_query = conferencias_query.filter(Conferencia.id == filters.conferencia_id)
+        if filters.inventario_id:
+            conferencias_query = conferencias_query.filter(Conferencia.id == filters.inventario_id)
         else:
-            # Mant�m os filtros de data existentes
+            # Mantém os filtros de data existentes
             if filters.data_inicio and filters.data_fim:
                 conferencias_query = conferencias_query.filter(
                     Conferencia.iniciada_em.between(filters.data_inicio, filters.data_fim)

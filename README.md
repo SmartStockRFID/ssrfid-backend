@@ -86,7 +86,7 @@ The API is divided into the following resource groups:
 
   - **`/auth`** — Login, token refresh, and authenticated user data
   - **`/produtos`** — Products CRUD (mutations restricted to `admin`)
-  - **`/conferencia`** — Stock checking sessions with RFID scans and events
+  - **`/inventarios`** — Stock checking sessions with RFID scans and events
   - **`/relatorios`** — Inventory metrics and PDF export
   - **`/usuarios`** — User management (restricted to `admin`)
 

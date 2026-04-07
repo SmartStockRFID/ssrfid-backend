@@ -56,7 +56,7 @@ def gerar_relatorio_pdf(
     title_style = styles["Heading1"]
 
     # Título
-    title = Paragraph(f"Relatório de Inventário{'' if filters.conferencia_id else 's'} RFID", title_style)
+    title = Paragraph(f"Relatório de Inventário{'' if filters.inventario_id else 's'} RFID", title_style)
     elements.append(title)
     elements.append(Spacer(1, 0.3 * inch))
 
@@ -116,7 +116,7 @@ def gerar_relatorio_pdf(
     elements.append(table)
 
     # Adicionar estatísticas no final
-    if not filters.conferencia_id:
+    if not filters.inventario_id:
         metricas = get_metricas_gerais(db, filters)
         elements.append(Spacer(1, 0.5 * inch))
 

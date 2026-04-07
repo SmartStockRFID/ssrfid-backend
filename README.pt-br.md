@@ -90,7 +90,7 @@ A API é dividida nos seguintes grupos de recursos:
 
 - **`/auth`** — Login, refresh de token e dados do usuário autenticado
 - **`/produtos`** — CRUD de produtos (mutações restritas a `admin`)
-- **`/conferencia`** — Sessões de conferência de estoque com leituras RFID e eventos
+- **`/inventarios`** — Sessões de conferência de estoque com leituras RFID e eventos
 - **`/relatorios`** — Métricas de inventário e exportação em PDF
 - **`/usuarios`** — Gerenciamento de usuários (restrito a `admin`)
 

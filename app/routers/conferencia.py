@@ -36,7 +36,7 @@ from app.schemas.conferencia import (
 )
 from app.schemas.shared import PaginatedResponse, QueryParams
 
-router = APIRouter(prefix="/conferencia", tags=["conferencia"])
+router = APIRouter(prefix="/inventarios", tags=["inventarios"])
 
 
 @router.post("", response_model=ConferenciaMinimalOut)
@@ -129,8 +129,8 @@ def listar_conferencia(
 def readings_from_conference(
     id_conferencia: int,
     user: CurrentUser,
-    limit: int | None = 10,
-    offset: int | None = 1,
+    limit: int = 10,
+    offset: int = 0,
     db: Session = Depends(get_db),
     filters: FilterValues = Depends(
         create_filters_from_model(LeituraDetailsOut, exclude=["quantidade", "produto"])
@@ -195,7 +195,7 @@ def events_from_conference(
     )
 
 
-@router.get("-ativa", response_model=ConferenciaDetailsOut)
+@router.get("-ativo", response_model=ConferenciaDetailsOut)
 def pegar_conferencia_ativa(user: CurrentUser, db: Session = Depends(get_db)):
     """Retorna a conferência ativa atualmente"""
     conferencia = get_conferencia_ativa(db)
