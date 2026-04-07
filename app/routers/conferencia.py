@@ -11,7 +11,6 @@ from app.core.exceptions import (
 from app.crud.conferencia import (
     criar_conferencia,
     existe_conferencia_ativa,
-    finalizar_conferencia,
     get_conferencia_ativa,
     get_conferencia_by_id,
     get_conferencias,
@@ -86,7 +85,7 @@ def encerrar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = D
         raise ConferenciaNotFound()
     if conferencia_found.status != StatusConferencia.INICIADA:
         raise ConferenciaAlreadyClosed()
-    finalizar_conferencia(db, conferencia_found, user)
+    mudar_status_conferencia(db, conferencia_found, user, StatusConferencia.FINALIZADA)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
 
 

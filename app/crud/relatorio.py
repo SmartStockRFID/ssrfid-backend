@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from sqlalchemy import func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Query, Session
 
 from app.models.conferencia import Conferencia, Leitura, StatusConferencia
 from app.schemas.relatorio import ConferenciaRelatorio, DashboardFilters, FuncionarioMetricas, MetricasGerais
@@ -15,20 +15,31 @@ def calcular_duracao_minutos(iniciada_em: datetime, finalizada_em: datetime | No
     return duracao.total_seconds() / 60
 
 
+def filtrar_conferencia_por_data(
+    conferencia_query: Query[Conferencia],
+    data_inicio: datetime | None,
+    data_fim: datetime | None,
+) -> Query[Conferencia]:
+    if data_inicio and data_fim:
+        conferencia_query = conferencia_query.filter(Conferencia.created_at.between(data_inicio, data_fim))
+    elif data_inicio:
+        conferencia_query = conferencia_query.filter(Conferencia.created_at >= data_inicio)
+    elif data_fim:
+        conferencia_query = conferencia_query.filter(Conferencia.created_at <= data_fim)
+    
+    return conferencia_query
+
+
 def get_metricas_gerais(db: Session, filters: DashboardFilters) -> MetricasGerais:
     """Retorna métricas gerais do sistema de inventário."""
 
-    data_inicio = filters.data_inicio
-    data_fim = filters.data_fim
-
     # Filtros de data para as queries
     conferencia_query = db.query(Conferencia)
-    if data_inicio and data_fim:
-        conferencia_query = conferencia_query.filter(Conferencia.iniciada_em.between(data_inicio, data_fim))
-    elif data_inicio:
-        conferencia_query = conferencia_query.filter(Conferencia.iniciada_em >= data_inicio)
-    elif data_fim:
-        conferencia_query = conferencia_query.filter(Conferencia.iniciada_em <= data_fim)
+    conferencia_query = filtrar_conferencia_por_data(
+        conferencia_query,
+        data_inicio=filters.data_inicio,
+        data_fim=filters.data_fim
+    )
 
     # Estatísticas básicas
     total_conferencias = conferencia_query.count()
@@ -39,13 +50,12 @@ def get_metricas_gerais(db: Session, filters: DashboardFilters) -> MetricasGerai
     # Tempo médio geral (apenas finalizadas)
     conferencias_finalizadas_query = conferencia_query.filter(
         Conferencia.status == StatusConferencia.FINALIZADA,
-        Conferencia.finalizada_em.isnot(None),
     )
     conferencias_finalizadas = conferencias_finalizadas_query.all()
 
     tempo_medio_geral = 0.0
     if conferencias_finalizadas:
-        duracoes = [calcular_duracao_minutos(c.iniciada_em, c.finalizada_em) for c in conferencias_finalizadas]
+        duracoes = [calcular_duracao_minutos(c.created_at, c.updated_at) for c in conferencias_finalizadas]
         tempo_medio_geral = sum(d for d in duracoes if d) / len(duracoes) if duracoes else 0.0
 
     # Métricas por funcionário
@@ -90,12 +100,12 @@ def get_metricas_funcionario(
     if filters:
         if filters.data_inicio and filters.data_fim:
             conferencias_query = conferencias_query.filter(
-                Conferencia.iniciada_em.between(filters.data_inicio, filters.data_fim)
+                Conferencia.created_at.between(filters.data_inicio, filters.data_fim)
             )
         elif filters.data_inicio:
-            conferencias_query = conferencias_query.filter(Conferencia.iniciada_em >= filters.data_inicio)
+            conferencias_query = conferencias_query.filter(Conferencia.created_at >= filters.data_inicio)
         elif filters.data_fim:
-            conferencias_query = conferencias_query.filter(Conferencia.iniciada_em <= filters.data_fim)
+            conferencias_query = conferencias_query.filter(Conferencia.created_at <= filters.data_fim)
 
     conferencias = conferencias_query.all()
 
@@ -105,12 +115,12 @@ def get_metricas_funcionario(
 
     # Tempo médio
     conferencias_finalizadas = [
-        c for c in conferencias if c.status == StatusConferencia.FINALIZADA and c.finalizada_em
+        c for c in conferencias if c.status == StatusConferencia.FINALIZADA
     ]
 
     tempo_medio = 0.0
     if conferencias_finalizadas:
-        duracoes = [calcular_duracao_minutos(c.iniciada_em, c.finalizada_em) for c in conferencias_finalizadas]
+        duracoes = [calcular_duracao_minutos(c.created_at, c.updated_at) for c in conferencias_finalizadas]
         tempo_medio = sum(d for d in duracoes if d) / len(duracoes) if duracoes else 0.0
 
     return FuncionarioMetricas(
@@ -139,14 +149,14 @@ def get_conferencias_para_relatorio(
             # Mantém os filtros de data existentes
             if filters.data_inicio and filters.data_fim:
                 conferencias_query = conferencias_query.filter(
-                    Conferencia.iniciada_em.between(filters.data_inicio, filters.data_fim)
+                    Conferencia.created_at.between(filters.data_inicio, filters.data_fim)
                 )
             elif filters.data_inicio:
-                conferencias_query = conferencias_query.filter(Conferencia.iniciada_em >= filters.data_inicio)
+                conferencias_query = conferencias_query.filter(Conferencia.created_at >= filters.data_inicio)
             elif filters.data_fim:
-                conferencias_query = conferencias_query.filter(Conferencia.iniciada_em <= filters.data_fim)
+                conferencias_query = conferencias_query.filter(Conferencia.created_at <= filters.data_fim)
 
-    conferencias = conferencias_query.order_by(Conferencia.iniciada_em.desc()).all()
+    conferencias = conferencias_query.order_by(Conferencia.created_at.desc()).all()
 
     relatorio = []
 
@@ -174,14 +184,10 @@ def get_conferencias_para_relatorio(
         )
 
         # Pega finalizada_em real OU a Última leitura
-        finalizada_em_relatorio = ultima_leitura or conf.finalizada_em
+        finalizada_em_relatorio = conf.updated_at if conf.status == StatusConferencia.FINALIZADA else ultima_leitura
 
-        # Soma 10 minutos no retorno
-        # if finalizada_em_relatorio:
-        #     finalizada_em_relatorio = finalizada_em_relatorio + timedelta(minutes=10)
-
-        # Calcula dura��o usando o valor ajustado
-        duracao = calcular_duracao_minutos(conf.iniciada_em, finalizada_em_relatorio)
+        # Calcula duração usando o valor ajustado
+        duracao = calcular_duracao_minutos(conf.created_at, finalizada_em_relatorio)
 
         relatorio.append(
             ConferenciaRelatorio(
@@ -190,8 +196,8 @@ def get_conferencias_para_relatorio(
                     conf.funcionario.username if conf.funcionario else "Desconhecido"
                 ),
                 status=conf.status.value,
-                iniciada_em=conf.iniciada_em,
-                finalizada_em=conf.iniciada_em if (not finalizada_em_relatorio and conf.status == StatusConferencia.FINALIZADA) else finalizada_em_relatorio,
+                iniciada_em=conf.created_at,
+                finalizada_em=finalizada_em_relatorio,
                 duracao_minutos=round(duracao, 2) if duracao else None,
                 total_leituras=total_leituras,
                 total_pecas=total_pecas,

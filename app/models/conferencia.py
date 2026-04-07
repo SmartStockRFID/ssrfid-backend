@@ -24,17 +24,17 @@ class TagLida(Base):
     rfid_uuid = Column(String, nullable=False, unique=True)
 
 
-class Leitura(Base):
+class Leitura(Base, TimestampMixin):
     __tablename__ = "leitura"
-    id = Column(Integer, primary_key=True, index=True)
-    produto_id = Column(Integer, ForeignKey("pecas.id"), nullable=False)
-    conferencia_id = Column(Integer, ForeignKey("conferencia.id"), nullable=False)
-    codigo_categoria = Column(String, nullable=False)
-    quantidade = Column(Integer, default=0)
-    ultima_leitura_em = Column(DateTime(timezone=True), server_default=func.now())
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    produto_id: Mapped[int] = mapped_column(ForeignKey("pecas.id"), nullable=False)
+    conferencia_id: Mapped[int] = mapped_column(ForeignKey("conferencia.id"), nullable=False)
+    codigo_categoria: Mapped[str] = mapped_column(nullable=False)
+    quantidade: Mapped[int] = mapped_column(default=0)
+    ultima_leitura_em: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    produto = relationship("Peca")
-    conferencia = relationship("Conferencia", back_populates="leituras")
+    produto: Mapped["Peca"] = relationship("Peca")
+    conferencia: Mapped["Conferencia"] = relationship("Conferencia", back_populates="leituras")
 
     __table_args__ = (
         UniqueConstraint(
@@ -43,7 +43,7 @@ class Leitura(Base):
     )
 
 
-class Evento(Base):
+class Evento(Base, TimestampMixin):
     __tablename__ = "evento"
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     tipo_evento: Mapped[str] = mapped_column(nullable=False)
@@ -54,12 +54,10 @@ class Evento(Base):
     conferencia: Mapped["Conferencia"] = relationship("Conferencia")
 
 
-class Conferencia(TimestampMixin, Base):
+class Conferencia(Base, TimestampMixin):
     __tablename__ = "conferencia"
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
     id_funcionario: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
-    iniciada_em: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    finalizada_em: Mapped[datetime.datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     status: Mapped[StatusConferencia] = mapped_column(nullable=False, default=StatusConferencia.INICIADA)
 
     funcionario: Mapped["Usuario"] = relationship("Usuario")

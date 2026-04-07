@@ -166,7 +166,6 @@ def mudar_status_conferencia(
     conferencia: Conferencia,
     current_user: Usuario,
     status_conferencia: StatusConferencia,
-    ocorreu_em: datetime.datetime | None = None
 ) -> None:
     conferencia.status = status_conferencia
     registrar_mudanca_de_estado_como_evento(
@@ -174,28 +173,7 @@ def mudar_status_conferencia(
         conferencia,
         current_user,
         status_conferencia,
-        ocorreu_em
     )
-
-    session.add(conferencia)
-    session.commit()
-
-
-def finalizar_conferencia(
-    session: Session,
-    conferencia: Conferencia,
-    current_user: Usuario
-) -> None:
-    dt_finalizacao = datetime.datetime.now()
-
-    mudar_status_conferencia(
-        session,
-        conferencia,
-        current_user,
-        StatusConferencia.FINALIZADA,
-    )
-
-    conferencia.finalizada_em = dt_finalizacao
 
     session.add(conferencia)
     session.commit()
@@ -206,7 +184,6 @@ def registrar_mudanca_de_estado_como_evento(
     conferencia: Conferencia,
     current_user: Usuario,
     status_conferencia: StatusConferencia,
-    ocorreu_em: datetime.datetime | None = None
 ):
     detalhes_evento = {
         "usuario": current_user.username,
@@ -214,6 +191,6 @@ def registrar_mudanca_de_estado_como_evento(
     evento = EventoCreate(
         tipo=f'change_status.{status_conferencia.value}',
         descricao=json.dumps(detalhes_evento),
-        ocorreu_em=ocorreu_em or datetime.datetime.now(),
+        ocorreu_em=datetime.datetime.now(),
     )
     registrar_eventos_em_conferencia(session, conferencia, [evento])
