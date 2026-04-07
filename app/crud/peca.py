@@ -5,7 +5,6 @@ from app.models.usuario import Usuario
 from app.schemas.peca import PecaCreate, PecaFilter, PecaUpdate
 
 
-# CRUD Peça
 def create_peca(db: Session, peca: PecaCreate, created_by: Usuario):
     db_peca = Peca(**peca.model_dump())
     db_peca.created_by = created_by.id
@@ -15,17 +14,10 @@ def create_peca(db: Session, peca: PecaCreate, created_by: Usuario):
     return db_peca
 
 
-# Read all
-def get_pecas(db: Session):
-    return db.query(Peca).all()
-
-
-# Read by id
-def get_peca(db: Session, peca_id: int):
+def get_peca_por_id(db: Session, peca_id: int):
     return db.query(Peca).filter(Peca.id == peca_id).first()
 
 
-# Update
 def update_peca(db: Session, peca_id: int, peca: PecaUpdate):
     db_peca = db.query(Peca).filter(Peca.id == peca_id).first()
     if db_peca:
@@ -36,7 +28,7 @@ def update_peca(db: Session, peca_id: int, peca: PecaUpdate):
     return db_peca
 
 
-def listar_pecas_com_filtro(db: Session, filtros: PecaFilter) -> list[Peca]:
+def get_todas_pecas(db: Session, filtros: PecaFilter) -> list[Peca]:
     query = db.query(Peca)
 
     if filtros.nome:
@@ -46,9 +38,6 @@ def listar_pecas_com_filtro(db: Session, filtros: PecaFilter) -> list[Peca]:
         query = query.filter(Peca.codigo_categoria == filtros.codigo_categoria)
 
     return query.all()
-
-
-# Delete
 
 
 def delete_peca(db: Session, peca_id: int):

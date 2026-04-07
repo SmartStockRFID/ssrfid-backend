@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app.crud.peca import create_peca, delete_peca, get_peca, listar_pecas_com_filtro, update_peca
+from app.crud.peca import create_peca, delete_peca, get_peca_por_id, get_todas_pecas, update_peca
 from app.database import get_db
 from app.schemas.auth import CurrentUser, AdminUser
 from app.schemas.peca import PecaCreate, PecaFilter, PecaOut, PecaUpdate
@@ -14,13 +14,13 @@ router = APIRouter(
 
 @router.get("", response_model=list[PecaOut])
 def listar_pecas(user: CurrentUser, db: Session = Depends(get_db), filtros: PecaFilter = Query()):
-    pecas = listar_pecas_com_filtro(db, filtros)
+    pecas = get_todas_pecas(db, filtros)
     return pecas
 
 
 @router.get("/{peca_id}", response_model=PecaOut)
 def buscar_peca(user: AdminUser, peca_id: int, db: Session = Depends(get_db)):
-    peca = get_peca(db, peca_id)
+    peca = get_peca_por_id(db, peca_id)
     if not peca:
         raise HTTPException(status_code=404, detail="Peça não encontrada")
     return peca

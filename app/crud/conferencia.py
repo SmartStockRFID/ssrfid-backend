@@ -117,7 +117,7 @@ def get_readings_from_conference(
     limit: int,
     offset: int,
     id_conference: int,
-) -> list[Leitura]:
+) -> list[Leitura] | None:
     if not session.query(Conferencia).filter(Conferencia.id == id_conference):
         return None
     stmt = select(Leitura).filter(Leitura.conferencia_id == id_conference).limit(limit).offset(offset)
@@ -133,10 +133,10 @@ def get_events_from_conference(
     limit: int,
     offset: int,
     id_conference: int,
-) -> list[Leitura]:
+) -> list[Evento] | None:
     if not session.query().filter(Conferencia.id == id_conference):
         return None
-    stmt = select(Leitura).filter(Evento.conferencia_id == id_conference).limit(limit).offset(offset)
+    stmt = select(Evento).filter(Evento.conferencia_id == id_conference).limit(limit).offset(offset)
     stmt_filtered = apply_filters(stmt, filters)
     result = session.execute(stmt_filtered)
     return result.scalars().all()
