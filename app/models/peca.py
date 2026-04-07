@@ -2,9 +2,10 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.orm import relationship, Mapped, mapped_column
 
 from app.models.base import Base
+from app.models.mixins import TimestampMixin
 
 
-class Peca(Base):
+class Peca(Base, TimestampMixin):
     __tablename__ = "pecas"
 
     id: Mapped[int] = mapped_column(primary_key=True, index=True)
