@@ -30,10 +30,10 @@ def produto_criado(db_session, admin_user):
 class TestConferencia:
     """Testes de integração para endpoints de conferência."""
 
-    def test_iniciar_conferencia(self, client, admin_headers, stockist_user):
+    def test_iniciar_conferencia(self, client, stockist_headers):
         """Testa início de nova conferência."""
         response = client.post(
-            "/inventarios", json={"username_funcionario": stockist_user.username}, headers=admin_headers
+            "/inventarios", headers=stockist_headers
         )
 
         assert response.status_code == 200
@@ -41,20 +41,13 @@ class TestConferencia:
         assert "id" in data
         assert data["status"] == "iniciada"
 
-    def test_iniciar_conferencia_funcionario_inexistente(self, client, admin_headers):
-        """Testa início de conferência com funcionário inexistente."""
-        response = client.post(
-            "/inventarios", json={"username_funcionario": "funcionario_inexistente"}, headers=admin_headers
-        )
-
-        assert response.status_code == 404
 
     def test_iniciar_conferencia_ja_existe_ativa(
         self, client, admin_headers, conferencia_criada, stockist_user
     ):
         """Testa que não é possível iniciar nova conferência quando já existe uma ativa."""
         response = client.post(
-            "/inventarios", json={"username_funcionario": stockist_user.username}, headers=admin_headers
+            "/inventarios", headers=admin_headers
         )
 
         assert response.status_code == 409
@@ -208,8 +201,8 @@ class TestConferencia:
 
         assert response.status_code == 409
 
-    def test_iniciar_conferencia_sem_autenticacao(self, client, stockist_user):
+    def test_iniciar_conferencia_sem_autenticacao(self, client):
         """Testa que não é possível iniciar conferência sem autenticação."""
-        response = client.post("/inventarios", json={"username_funcionario": stockist_user.username})
+        response = client.post("/inventarios")
 
         assert response.status_code == 401

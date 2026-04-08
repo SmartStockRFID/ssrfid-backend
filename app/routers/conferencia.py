@@ -39,12 +39,13 @@ router = APIRouter(prefix="/inventarios", tags=["inventarios"])
 
 
 @router.post("", response_model=ConferenciaMinimalOut)
-def iniciar_conferencia(nova_conferencia: ConferenciaCreate, user: CurrentUser, db: Session = Depends(get_db)):
+def iniciar_conferencia(user: CurrentUser, db: Session = Depends(get_db)):
     """Inicia uma nova sessão de conferência de estoque."""
-    if not get_usuario_by_username(db, nova_conferencia.username_funcionario):
+    if not get_usuario_by_username(db, user.username):
         raise FuncionarioNotFound()
     if existe_conferencia_ativa(db):
         raise ConferenciaAlreadyOpened()
+    nova_conferencia = ConferenciaCreate(username_funcionario=user.username)
     conferencia_criada = criar_conferencia(db, nova_conferencia)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_criada)
 
