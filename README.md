@@ -2,6 +2,11 @@
 
 # Inventory Control API - (Smart Stock Project)
 
+![Python](https://img.shields.io/badge/python-3.13-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.116-green)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
+
 REST API for inventory management using RFID, developed as part of the **EmbarcaTech Program**. It allows real-time stock verification sessions, product catalog management, and report generation through a structured API with role-based access control.
 
 Built with **FastAPI**, **SQLAlchemy**, and **PostgreSQL**.
