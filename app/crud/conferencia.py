@@ -10,7 +10,11 @@ from app.core.exceptions import PecaNotFound
 from app.crud.usuario import get_usuario_by_username
 from app.models.conferencia import Conferencia, Evento, Leitura, StatusConferencia, TagLida
 from app.models.peca import Peca
+from app.models.usuario import Usuario
 from app.schemas.conferencia import ConferenciaCreate, EventoCreate, LeituraCreate
+from app.schemas.shared import QueryParams
+import datetime
+import json
 
 
 def registrar_eventos_em_conferencia(
@@ -116,7 +120,7 @@ def get_readings_from_conference(
     limit: int,
     offset: int,
     id_conference: int,
-) -> list[Leitura]:
+) -> list[Leitura] | None:
     if not session.query(Conferencia).filter(Conferencia.id == id_conference):
         return None
     stmt = select(Leitura).filter(Leitura.conferencia_id == id_conference).limit(limit).offset(offset)
@@ -132,17 +136,17 @@ def get_events_from_conference(
     limit: int,
     offset: int,
     id_conference: int,
-) -> list[Leitura]:
+) -> list[Evento] | None:
     if not session.query().filter(Conferencia.id == id_conference):
         return None
-    stmt = select(Leitura).filter(Evento.conferencia_id == id_conference).limit(limit).offset(offset)
+    stmt = select(Evento).filter(Evento.conferencia_id == id_conference).limit(limit).offset(offset)
     stmt_filtered = apply_filters(stmt, filters)
     result = session.execute(stmt_filtered)
     return result.scalars().all()
 
 
-def get_conferencias(session: Session) -> list[Conferencia]:
-    return session.query(Conferencia).all()
+def get_conferencias(session: Session, query_params: QueryParams) -> list[Conferencia]:
+    return session.query(Conferencia).order_by(-Conferencia.id if query_params.descending else Conferencia.id).all()
 
 
 def criar_conferencia(session: Session, nova_conferencia: ConferenciaCreate) -> Conferencia:
@@ -160,8 +164,33 @@ def criar_conferencia(session: Session, nova_conferencia: ConferenciaCreate) -> 
 def mudar_status_conferencia(
     session: Session,
     conferencia: Conferencia,
+    current_user: Usuario,
     status_conferencia: StatusConferencia,
-) -> Conferencia:
+) -> None:
     conferencia.status = status_conferencia
+    registrar_mudanca_de_estado_como_evento(
+        session,
+        conferencia,
+        current_user,
+        status_conferencia,
+    )
+
     session.add(conferencia)
     session.commit()
+
+
+def registrar_mudanca_de_estado_como_evento(
+    session: Session,
+    conferencia: Conferencia,
+    current_user: Usuario,
+    status_conferencia: StatusConferencia,
+):
+    detalhes_evento = {
+        "usuario": current_user.username,
+    }
+    evento = EventoCreate(
+        tipo=f'change_status.{status_conferencia.value}',
+        descricao=json.dumps(detalhes_evento),
+        ocorreu_em=datetime.datetime.now(),
+    )
+    registrar_eventos_em_conferencia(session, conferencia, [evento])

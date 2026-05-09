@@ -23,12 +23,19 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/login", response_model=LoginResponse)
-def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
     """
     Realiza login de usuário no padrão Oauth2.
     Retorna access_token (validade: 1h) e refresh_token (validade: 7 dias).
     """
-    user = authenticate_user(db, form_data.username, form_data.password)
+    user = authenticate_user(
+        db,
+        form_data.username,
+        form_data.password,
+    )
     if not user:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Usuário ou senha inválidos")
 
@@ -43,7 +50,12 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
         "refresh_token": refresh_token,
         "access_expire": access_expire,
         "refresh_expire": refresh_expire,
-        "token_type": "bearer",
+        "user": UsuarioOut(
+            id=user.id,
+            username=user.username,
+            is_active=user.is_active,
+            role=user.role,
+        )
     }
 
 
@@ -51,11 +63,6 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 def refresh_access_token(token_data: RefreshTokenRequest, db: Session = Depends(get_db)):
     """
     Gera um novo access_token a partir de um refresh_token válido.
-
-    Body:
-    {
-        "refresh_token": "seu_refresh_token_aqui"
-    }
     """
     payload = verify_token(token_data.refresh_token, token_type="refresh")
 
@@ -86,7 +93,6 @@ def refresh_access_token(token_data: RefreshTokenRequest, db: Session = Depends(
         "refresh_token": refresh_token,
         "access_expire": access_expire,
         "refresh_expire": refresh_expire,
-        "token_type": "bearer",
     }
 
 

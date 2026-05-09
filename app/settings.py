@@ -4,7 +4,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 class AppSettings(BaseSettings):
     PROJECT_NAME: str = "SRFID Backend"
     PROJECT_DESCRIPTION: str = "A API REST para acesso dos recursos do sistema SmartRFID"
-    PROJECT_VERSION: str = "0.0.1"
+    PROJECT_VERSION: str = "1.0.0"
 
     ALLOWED_ORIGINS: list[str] = ["localhost:3000"]
 

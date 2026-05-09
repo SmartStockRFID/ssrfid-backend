@@ -1,9 +1,8 @@
 import datetime
-from enum import Enum
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models.conferencia import Conferencia
+from app.models.conferencia import Conferencia, StatusConferencia
 
 
 class PecaBase(BaseModel):
@@ -12,12 +11,6 @@ class PecaBase(BaseModel):
     descricao: str
     localizacao: str
     model_config = ConfigDict(from_attributes=True)
-
-
-class ConferenciaStatus(Enum):
-    INICIADA = "iniciada"
-    FINALIZADA = "finalizada"
-    CANCELADA = "cancelada"
 
 
 class EventoBase(BaseModel):
@@ -67,7 +60,7 @@ class ConferenciaBase(BaseModel):
 
 class ConferenciaDetailsOut(ConferenciaBase):
     id: int
-    status: ConferenciaStatus
+    status: StatusConferencia
     leituras: list[LeituraMinimalOut]
     created_at: datetime.datetime
     eventos: list[EventoOut]
@@ -107,13 +100,15 @@ class ConferenciaCreate(ConferenciaBase):
 class ConferenciaMinimalOut(ConferenciaBase):
     id: int
     created_at: datetime.datetime
-    status: ConferenciaStatus
+    updated_at: datetime.datetime
+    status: StatusConferencia
 
     @classmethod
     def from_conferencia_model(cls, nova_conferencia: Conferencia):
         return cls(
             id=nova_conferencia.id,
             created_at=nova_conferencia.created_at,
+            updated_at=nova_conferencia.updated_at,
             status=nova_conferencia.status,
             username_funcionario=nova_conferencia.funcionario.username,
         )

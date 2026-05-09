@@ -4,7 +4,7 @@ import pytest
 
 from app.crud.conferencia import criar_conferencia
 from app.crud.peca import create_peca
-from app.schemas.conferencia import ConferenciaCreate, EventoCreate
+from app.schemas.conferencia import ConferenciaCreate
 from app.schemas.peca import PecaCreate
 
 
@@ -30,10 +30,10 @@ def produto_criado(db_session, admin_user):
 class TestConferencia:
     """Testes de integração para endpoints de conferência."""
 
-    def test_iniciar_conferencia(self, client, admin_headers, stockist_user):
+    def test_iniciar_conferencia(self, client, stockist_headers):
         """Testa início de nova conferência."""
         response = client.post(
-            "/conferencia/", json={"username_funcionario": stockist_user.username}, headers=admin_headers
+            "/inventarios", headers=stockist_headers
         )
 
         assert response.status_code == 200
@@ -41,27 +41,20 @@ class TestConferencia:
         assert "id" in data
         assert data["status"] == "iniciada"
 
-    def test_iniciar_conferencia_funcionario_inexistente(self, client, admin_headers):
-        """Testa início de conferência com funcionário inexistente."""
-        response = client.post(
-            "/conferencia/", json={"username_funcionario": "funcionario_inexistente"}, headers=admin_headers
-        )
-
-        assert response.status_code == 404
 
     def test_iniciar_conferencia_ja_existe_ativa(
         self, client, admin_headers, conferencia_criada, stockist_user
     ):
         """Testa que não é possível iniciar nova conferência quando já existe uma ativa."""
         response = client.post(
-            "/conferencia/", json={"username_funcionario": stockist_user.username}, headers=admin_headers
+            "/inventarios", headers=admin_headers
         )
 
         assert response.status_code == 409
 
     def test_listar_conferencias(self, client, admin_headers, conferencia_criada):
         """Testa listagem de conferências."""
-        response = client.get("/conferencia/", headers=admin_headers)
+        response = client.get("/inventarios", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -82,7 +75,7 @@ class TestConferencia:
         ]
 
         response = client.post(
-            f"/conferencia/{conferencia_criada.id}/leitura", json=leituras, headers=admin_headers
+            f"/inventarios/{conferencia_criada.id}/leitura", json=leituras, headers=admin_headers
         )
 
         assert response.status_code == 200
@@ -100,7 +93,7 @@ class TestConferencia:
             }
         ]
 
-        response = client.post("/conferencia/999999/leitura", json=leituras, headers=admin_headers)
+        response = client.post("/inventarios/999999/leitura", json=leituras, headers=admin_headers)
 
         assert response.status_code == 404
 
@@ -112,26 +105,26 @@ class TestConferencia:
         ]
 
         response = client.post(
-            f"/conferencia/{conferencia_criada.id}/evento", json=eventos, headers=admin_headers
+            f"/inventarios/{conferencia_criada.id}/evento", json=eventos, headers=admin_headers
         )
 
         assert response.status_code == 200
 
     def test_encerrar_conferencia(self, client, admin_headers, conferencia_criada, db_session):
         """Testa encerramento de conferência ativa."""
-        response = client.put(f"/conferencia/{conferencia_criada.id}/encerrar", headers=admin_headers)
+        response = client.put(f"/inventarios/{conferencia_criada.id}/encerrar", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
         assert data["status"] == "finalizada"
 
         # Verifica que não é possível encerrar novamente
-        response_segunda = client.put(f"/conferencia/{conferencia_criada.id}/encerrar", headers=admin_headers)
+        response_segunda = client.put(f"/inventarios/{conferencia_criada.id}/encerrar", headers=admin_headers)
         assert response_segunda.status_code == 409
 
     def test_cancelar_conferencia(self, client, admin_headers, conferencia_criada):
         """Testa cancelamento de conferência ativa."""
-        response = client.put(f"/conferencia/{conferencia_criada.id}/cancelar", headers=admin_headers)
+        response = client.put(f"/inventarios/{conferencia_criada.id}/cancelar", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
@@ -139,29 +132,29 @@ class TestConferencia:
 
     def test_cancelar_conferencia_inexistente(self, client, admin_headers):
         """Testa cancelamento de conferência inexistente."""
-        response = client.put("/conferencia/999999/cancelar", headers=admin_headers)
+        response = client.put("/inventarios/999999/cancelar", headers=admin_headers)
 
         assert response.status_code == 404
 
-    def test_pegar_conferencia_ativa(self, client, conferencia_criada):
+    def test_pegar_conferencia_ativa(self, client, admin_headers, conferencia_criada):
         """Testa endpoint para pegar conferência ativa."""
-        response = client.get("/conferencia-ativa")
+        response = client.get("/inventarios-ativo", headers=admin_headers)
 
         assert response.status_code == 200
         data = response.json()
         assert data["id"] == conferencia_criada.id
         assert data["status"] == "iniciada"
 
-    def test_pegar_conferencia_ativa_sem_conferencia(self, client):
+    def test_pegar_conferencia_ativa_sem_conferencia(self, client, admin_headers):
         """Testa endpoint quando não há conferência ativa."""
-        response = client.get("/conferencia-ativa")
+        response = client.get("/inventarios-ativo", headers=admin_headers)
 
         assert response.status_code == 204
 
     def test_listar_leituras_de_conferencia(self, client, admin_headers, conferencia_criada):
         """Testa listagem de leituras de uma conferência."""
         response = client.get(
-            f"/conferencia/{conferencia_criada.id}/leituras",
+            f"/inventarios/{conferencia_criada.id}/leituras",
             params={"limit": 10, "offset": 0},
             headers=admin_headers,
         )
@@ -175,7 +168,7 @@ class TestConferencia:
     def test_listar_eventos_de_conferencia(self, client, admin_headers, conferencia_criada):
         """Testa listagem de eventos de uma conferência."""
         response = client.get(
-            f"/conferencia/{conferencia_criada.id}/eventos",
+            f"/inventarios/{conferencia_criada.id}/eventos",
             params={"limit": 10, "offset": 0},
             headers=admin_headers,
         )
@@ -190,7 +183,7 @@ class TestConferencia:
     ):
         """Testa que não é possível registrar leitura em conferência finalizada."""
         # Primeiro encerra a conferência
-        client.put(f"/conferencia/{conferencia_criada.id}/encerrar", headers=admin_headers)
+        client.put(f"/inventarios/{conferencia_criada.id}/encerrar", headers=admin_headers)
 
         # Tenta registrar leitura
         leituras = [
@@ -203,13 +196,13 @@ class TestConferencia:
         ]
 
         response = client.post(
-            f"/conferencia/{conferencia_criada.id}/leitura", json=leituras, headers=admin_headers
+            f"/inventarios/{conferencia_criada.id}/leitura", json=leituras, headers=admin_headers
         )
 
         assert response.status_code == 409
 
-    def test_iniciar_conferencia_sem_autenticacao(self, client, stockist_user):
+    def test_iniciar_conferencia_sem_autenticacao(self, client):
         """Testa que não é possível iniciar conferência sem autenticação."""
-        response = client.post("/conferencia/", json={"username_funcionario": stockist_user.username})
+        response = client.post("/inventarios")
 
         assert response.status_code == 401

@@ -5,8 +5,8 @@ from pydantic import BaseModel
 
 
 class RoleEnum(StrEnum):
-    admin: str = "admin"
-    stockist: str = "stockist"
+    admin = "admin"
+    stockist = "stockist"
 
 
 class UsuarioBase(BaseModel):
@@ -37,7 +37,6 @@ class TokenResponse(BaseModel):
 
     access_token: str
     refresh_token: str
-    token_type: str = "bearer"
     access_expire: datetime.datetime
     refresh_expire: datetime.datetime
 
@@ -45,7 +44,7 @@ class TokenResponse(BaseModel):
 class LoginResponse(TokenResponse):
     """Schema para resposta de login com refresh token."""
 
-    refresh_token: str
+    user: UsuarioOut
 
 
 class TokenVerifyResponse(BaseModel):

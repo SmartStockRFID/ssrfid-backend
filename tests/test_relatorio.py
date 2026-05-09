@@ -16,7 +16,7 @@ def conferencia_finalizada(db_session, stockist_user):
 
     # Simula finalização
     conferencia.status = StatusConferencia.FINALIZADA
-    conferencia.finalizada_em = conferencia.iniciada_em + timedelta(minutes=30)
+    conferencia.updated_at = conferencia.created_at + timedelta(minutes=30)
     db_session.commit()
 
     return conferencia
@@ -33,31 +33,31 @@ def conferencias_multiplas_datas(db_session, stockist_user, admin_user):
     # Conferência antiga (janeiro)
     conf1_data = ConferenciaCreate(username_funcionario=stockist_user.username)
     conf1 = criar_conferencia(db_session, conf1_data)
-    conf1.iniciada_em = base_date
-    conf1.finalizada_em = base_date + timedelta(minutes=20)
+    conf1.created_at = base_date
+    conf1.updated_at = base_date + timedelta(minutes=20)
     conf1.status = StatusConferencia.FINALIZADA
     conferencias.append(conf1)
 
     # Conferência meio do período (fevereiro)
     conf2_data = ConferenciaCreate(username_funcionario=admin_user.username)
     conf2 = criar_conferencia(db_session, conf2_data)
-    conf2.iniciada_em = base_date + timedelta(days=45)
-    conf2.finalizada_em = base_date + timedelta(days=45, minutes=35)
+    conf2.created_at = base_date + timedelta(days=45)
+    conf2.updated_at = base_date + timedelta(days=45, minutes=35)
     conf2.status = StatusConferencia.FINALIZADA
     conferencias.append(conf2)
 
     # Conferência recente (março)
     conf3_data = ConferenciaCreate(username_funcionario=stockist_user.username)
     conf3 = criar_conferencia(db_session, conf3_data)
-    conf3.iniciada_em = base_date + timedelta(days=90)
-    conf3.finalizada_em = base_date + timedelta(days=90, minutes=15)
+    conf3.created_at = base_date + timedelta(days=90)
+    conf3.updated_at = base_date + timedelta(days=90, minutes=15)
     conf3.status = StatusConferencia.FINALIZADA
     conferencias.append(conf3)
 
     # Conferência cancelada (janeiro)
     conf4_data = ConferenciaCreate(username_funcionario=admin_user.username)
     conf4 = criar_conferencia(db_session, conf4_data)
-    conf4.iniciada_em = base_date + timedelta(days=10)
+    conf4.created_at = base_date + timedelta(days=10)
     conf4.status = StatusConferencia.CANCELADA
     conferencias.append(conf4)
 
@@ -169,7 +169,7 @@ class TestRelatorio:
             conf_data = ConferenciaCreate(username_funcionario=user.username)
             conf = criar_conferencia(db_session, conf_data)
             conf.status = StatusConferencia.FINALIZADA
-            conf.finalizada_em = conf.iniciada_em + timedelta(minutes=45)
+            conf.updated_at = conf.created_at + timedelta(minutes=45)
             db_session.commit()
 
         response = client.get("/relatorios/metricas", headers=admin_headers)

@@ -1,87 +1,159 @@
-# Estoque Toyota Newland - Backend
+🌎 [English](README.md) | 🇧🇷 [Português](https://www.google.com/search?q=README.pt-br.md)
 
-Sistema de gerenciamento de estoque de peças Toyota, desenvolvido com FastAPI, SQLAlchemy e PostgreSQL. Inclui autenticação JWT, CRUD de peças e etiquetas, busca avançada, integração com interface Tkinter para testes locais e scripts de administração e migração de banco de dados.
+# Inventory Control API - (Smart Stock Project)
 
-## Principais Funcionalidades
-- **API RESTful** com FastAPI
-- **Banco de dados PostgreSQL** via SQLAlchemy
-- **CRUD completo** para peças e etiquetas
-- **Busca por nome** e por RFID UID
-- **Autenticação JWT** (usuário e admin)
-- **Criação automática do usuário admin** ao rodar o seed
-- **Interface Tkinter** para testes locais
-- **Scripts de migração** para atualização automática do banco sem perda de dados
+REST API for inventory management using RFID, developed as part of the **EmbarcaTech Program**. It allows real-time stock verification sessions, product catalog management, and report generation through a structured API with role-based access control.
 
-## Estrutura de Pastas
+Built with **FastAPI**, **SQLAlchemy**, and **PostgreSQL**.
+
+## Features
+
+  - **JWT Authentication** with token rotation
+  - **Role-based access control** — `admin` and `stockist` roles
+  - **Parts Management** — Complete CRUD with filterable listing
+  - **Stock checking sessions** — start, register RFID scans, register events, close, or cancel
+  - **Reports** — inventory metrics and PDF generation
+  - **Database migrations** via Alembic
+  - **Integration test suite** with pytest and an in-memory SQLite database
+
+## 🛠️ Technologies
+
+| Layer        | Technology                      |
+|:-------------|:--------------------------------|
+| Framework    | FastAPI 0.116                   |
+| ORM          | SQLAlchemy 2.0 + psycopg3       |
+| Database     | PostgreSQL 16                   |
+| Migrations   | Alembic                         |
+| Linting      | Ruff                            |
+| Testing      | pytest + pytest-asyncio         |
+| Runtime      | Python 3.13                     |
+
+## 💻 Installation and Usage
+
+### Prerequisites
+
+  - [Docker](https://docs.docker.com/engine/install/)
+
+### 1\. Clone the repository
+
+```bash
+git clone {smartstock-backend repository}
+cd smartstock-backend
+```
+
+### 2\. Configure environment variables
+
+```bash
+cp .env.example .env
+```
+
+Edit the `.env` file with the necessary configurations.
+
+### 3\. Start the project
+
+```bash
+# Start the services
+docker compose -f local.yml up
+
+# Start and force rebuild of images
+docker compose -f local.yml up --build
+```
+
+To stop and remove containers:
+
+```bash
+docker compose -f local.yml down
+```
+
+The API will be available at [`http://localhost:8000`](https://www.google.com/search?q=http://localhost:8000). The interactive documentation is at [`http://localhost:8000/docs`](https://www.google.com/search?q=http://localhost:8000/docs).
+
+### 4\. Create the admin user:
+
+```sh
+docker compose -f local.yml run --rm fastapi task cli createsuperuser
+```
+
+### 5\. (Optional) Populate the products database with sample data:
+
+```bash
+docker compose -f local.yml run --rm fastapi task cli seed
+```
+
+
+## 📖 API Documentation
+
+The API is divided into the following resource groups:
+
+  - **`/auth`** — Login, token refresh, and authenticated user data
+  - **`/produtos`** — Products CRUD (mutations restricted to `admin`)
+  - **`/inventarios`** — Stock checking sessions with RFID scans and events
+  - **`/relatorios`** — Inventory metrics and PDF export
+  - **`/usuarios`** — User management (restricted to `admin`)
+
+All endpoints require a `Bearer` token unless stated otherwise. Complete interactive documentation with request/response examples is available at `/docs`.
+
+## Tests
+
+The project includes integration tests written with _pytest_. See [`tests/README.md`](tests/README.md) for full documentation.
+
+## Available Commands
+
+| Task               | Command                     | Description                                      |
+|:-------------------|:----------------------------|:-------------------------------------------------|
+| `up`               | `task up`                   | Starts the development server with reload        |
+| `migrate`          | `task migrate`              | Applies database migrations                      |
+| `makemigrations`   | `task makemigrations "msg"` | Generates a new migration                        |
+| `createsuperuser`  | `task createsuperuser`      | Creates an admin user interactively              |
+| `cli seed`         | `task cli seed`             | Populates the database with sample products      |
+| `test`             | `task test`                 | Runs the test suite                              |
+| `test-cov`         | `task test-cov`             | Runs tests with an HTML coverage report          |
+| `requirements`     | `task requirements`         | Regenerates `requirements.txt` via `uv`          |
+
+-----
+
+## 🏗️ Project Structure
+
 ```
 app/
-  ├── main.py            # Inicialização FastAPI
-  ├── database.py        # Conexão e sessão com o banco
-  ├── settings.py        # Configurações (POSTGRES_URL)
-  ├── models/            # Modelos SQLAlchemy (peca, etiqueta, usuario)
-  ├── schemas/           # Schemas Pydantic
-  ├── crud/              # Funções CRUD
-  ├── routers/           # Rotas FastAPI
-  ├── auth.py            # Autenticação JWT
-  ├── seed.py            # Popula peças, etiquetas e cria admin
-  ├── create_admin.py    # Script manual para admin
-  └── create_tables.py   # Criação e migração automática de tabelas
+├── main.py              # FastAPI app and middleware configuration
+├── auth.py              # JWT token creation and verification
+├── database.py          # SQLAlchemy session management
+├── settings.py          # Environment variable-based configuration
+├── seed.py              # Sample data population
+├── cli/                 # CLI with Typer (createsuperuser, seed)
+├── core/                # Exception handlers and shared utilities
+├── models/              # SQLAlchemy ORM models
+├── schemas/             # Pydantic request/response schemas
+├── crud/                # Database query functions
+└── routers/             # FastAPI route handlers
 
-tk_estoque.py            # Interface Tkinter
+tests/                   # Integration tests (pytest + in-memory SQLite)
+tk_client/               # Optional Tkinter desktop client for local testing
+migrations/              # Alembic migrations history
 ```
 
-## Configuração
-1. **Crie o arquivo `.env` ou configure `app/settings.py`**
-   - Defina a variável `POSTGRES_URL` com sua string de conexão PostgreSQL.
+## Desktop Client (Optional)
 
-2. **Instale as dependências:**
-   ```sh
-   pip install -r requirements.txt
-   ```
+The `tk_client/` directory contains a Tkinter interface for local API testing, without the need for tools like curl or Postman. To use it, set up a local Python environment and run:
 
-3. **Crie as tabelas e garanta a migração automática:**
-   ```sh
-   python -m app.create_tables
-   ```
+```bash
+python tk_client/main.py
+```
 
-4. **Popule o banco e crie o admin:**
-   ```sh
-   python -m app.seed
-   # Usuário admin: admin / admin123
-   ```
+> **Prerequisite:** Python 3.13 installed locally with the dependencies for `tk_client/`.
 
-5. **Inicie o servidor:**
-   ```sh
-   uvicorn app.main:app --reload
-   ```
+## 📄 License
 
-6. **(Opcional) Rode a interface Tkinter:**
-   ```sh
-   python tk_estoque.py
-   ```
+This project is licensed under the MIT License.
+See the [LICENSE](LICENSE) file for more details.
 
-## Endpoints Principais
-- `POST /login` — Autenticação JWT
-- `GET /pecas/` — Listar peças
-- `GET /pecas/busca?nome=...` — Buscar peças por nome
-- `GET /pecas/{id}` — Buscar peça por ID
-- `POST /pecas/` — Criar peça
-- `PUT /pecas/{id}` — Atualizar peça
-- `DELETE /pecas/{id}` — Deletar peça
-- `GET /pecas/etiquetas/` — Listar etiquetas
-- `GET /pecas/etiquetas/{id}` — Buscar etiqueta por ID
-- `POST /pecas/etiquetas/` — Criar etiqueta
-- `PUT /pecas/etiquetas/{id}` — Atualizar etiqueta
-- `DELETE /pecas/etiquetas/{id}` — Deletar etiqueta
-- `POST /usuarios/` — Criar usuário (apenas admin)
+## 👨‍💻 Authors
 
-## Observações
-- O usuário admin é criado automaticamente ao rodar o `seed.py`.
-- O banco de dados deve estar acessível e configurado corretamente.
-- O frontend pode ser integrado via CORS (origem padrão: `http://localhost:3000`).
-- O script `create_tables.py` garante que a coluna `codigo_tipo` será adicionada automaticamente à tabela `pecas` sem perda de dados.
-- O modelo de dados foi atualizado: agora há tabelas separadas para Peça e Etiqueta, com OEM/RFID em Etiqueta e referência de categoria em Peça.
+This project was created and maintained by:
 
----
+  - **[Francisco Felipe do Nascimento Castro](https://github.com/felipecastro-n)**
+  - **[Ryan Faustino Carvalho](https://github.com/Jpedro23)**
 
-Desenvolvido para controle de estoque Toyota Newland. Dúvidas? Abra uma issue ou entre em contato.
+-----
+
+Developed for the **Smart Stock** project under the **EmbarcaTech Program**.

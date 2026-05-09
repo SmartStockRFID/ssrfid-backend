@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi_filters import FilterValues, create_filters_from_model
 from sqlalchemy.orm import Session
 
@@ -33,18 +33,19 @@ from app.schemas.conferencia import (
     LeituraCreate,
     LeituraDetailsOut,
 )
-from app.schemas.shared import PaginatedResponse
+from app.schemas.shared import PaginatedResponse, QueryParams
 
-router = APIRouter(prefix="/conferencia", tags=["conferencia"])
+router = APIRouter(prefix="/inventarios", tags=["inventarios"])
 
 
 @router.post("", response_model=ConferenciaMinimalOut)
-def iniciar_conferencia(nova_conferencia: ConferenciaCreate, user: CurrentUser, db: Session = Depends(get_db)):
+def iniciar_conferencia(user: CurrentUser, db: Session = Depends(get_db)):
     """Inicia uma nova sessão de conferência de estoque."""
-    if not get_usuario_by_username(db, nova_conferencia.username_funcionario):
+    if not get_usuario_by_username(db, user.username):
         raise FuncionarioNotFound()
     if existe_conferencia_ativa(db):
         raise ConferenciaAlreadyOpened()
+    nova_conferencia = ConferenciaCreate(username_funcionario=user.username)
     conferencia_criada = criar_conferencia(db, nova_conferencia)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_criada)
 
@@ -85,7 +86,7 @@ def encerrar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = D
         raise ConferenciaNotFound()
     if conferencia_found.status != StatusConferencia.INICIADA:
         raise ConferenciaAlreadyClosed()
-    mudar_status_conferencia(db, conferencia_found, StatusConferencia.FINALIZADA)
+    mudar_status_conferencia(db, conferencia_found, user, StatusConferencia.FINALIZADA)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
 
 
@@ -97,26 +98,30 @@ def cancelar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = D
         raise ConferenciaNotFound()
     if conferencia_found.status != StatusConferencia.INICIADA:
         raise ConferenciaAlreadyClosed()
-    mudar_status_conferencia(db, conferencia_found, StatusConferencia.CANCELADA)
+    mudar_status_conferencia(db, conferencia_found, user, StatusConferencia.CANCELADA)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
 
 
 @router.put("/{conferencia_id}/reabrir", response_model=ConferenciaMinimalOut)
-def cancelar_conferencia(conferencia_id: int, user: CurrentUser, db: Session = Depends(get_db)):
+def reabrir_conferencia(conferencia_id: int, user: CurrentUser, db: Session = Depends(get_db)):
     """Reabre uma conferência, mudando seu status para 'INICIADA'."""
     conferencia_found = get_conferencia_by_id(db, conferencia_id)
     if not conferencia_found:
         raise ConferenciaNotFound()
     if conferencia_found.status == StatusConferencia.INICIADA:
         raise ConferenciaAlreadyClosed()
-    mudar_status_conferencia(db, conferencia_found, StatusConferencia.INICIADA)
+    mudar_status_conferencia(db, conferencia_found, user, StatusConferencia.INICIADA)
     return ConferenciaMinimalOut.from_conferencia_model(conferencia_found)
 
 
 @router.get("", response_model=list[ConferenciaMinimalOut])
-def listar_conferencia(user: CurrentUser, db: Session = Depends(get_db)):
+def listar_conferencia(
+    user: CurrentUser,
+    db: Session = Depends(get_db),
+    query_params: QueryParams = Query(),
+):
     """Lista todas as conferências."""
-    conferencias = get_conferencias(db)
+    conferencias = get_conferencias(db, query_params)
     return [ConferenciaMinimalOut.from_conferencia_model(conferencia) for conferencia in conferencias]
 
 
@@ -124,8 +129,8 @@ def listar_conferencia(user: CurrentUser, db: Session = Depends(get_db)):
 def readings_from_conference(
     id_conferencia: int,
     user: CurrentUser,
-    limit: int,
-    offset: int,
+    limit: int = 10,
+    offset: int = 0,
     db: Session = Depends(get_db),
     filters: FilterValues = Depends(
         create_filters_from_model(LeituraDetailsOut, exclude=["quantidade", "produto"])
@@ -160,8 +165,8 @@ def readings_from_conference(
 def events_from_conference(
     id_conferencia: int,
     user: CurrentUser,
-    limit: int,
-    offset: int,
+    limit: int = 10,
+    offset: int = 0,
     db: Session = Depends(get_db),
     filters: FilterValues = Depends(create_filters_from_model(EventoOut)),
 ):
@@ -174,16 +179,23 @@ def events_from_conference(
         limit=limit,
         offset=offset,
         id_conference=id_conferencia,
-    )
+    ) or []
     return PaginatedResponse(
         count=len(events),
-        items=[EventoOut(event) for event in events],
+        items=[
+            EventoOut(
+                id=evento.id,
+                tipo=evento.tipo_evento,
+                descricao=evento.descricao,
+                ocorreu_em=evento.ocorreu_em,
+            ) for evento in events
+        ],
         skip=offset,
         limit=limit,
     )
 
 
-@router.get("-ativa", response_model=ConferenciaDetailsOut)
+@router.get("-ativo", response_model=ConferenciaDetailsOut)
 def pegar_conferencia_ativa(user: CurrentUser, db: Session = Depends(get_db)):
     """Retorna a conferência ativa atualmente"""
     conferencia = get_conferencia_ativa(db)

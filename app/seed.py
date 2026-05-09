@@ -49,7 +49,7 @@ def gerar_dados(qtd):
         if codigo_produto in usados:
             continue
         usados.add(codigo_produto)
-        descricao = f"Peça genuína Toyota {nome}, compatível com {modelo} ({ano})."
+        descricao = f"Peça genuína, {nome} compatível com {modelo} ({ano})."
         localizacao = f"A{random.randint(1, 5)}-{random.randint(1, 10):02d}"
         peca = Peca(
             nome=f"{nome} - {modelo}",

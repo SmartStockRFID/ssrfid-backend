@@ -1,12 +1,13 @@
 import enum
 
-from sqlalchemy import Column, DateTime, Enum, ForeignKey, Integer, String, UniqueConstraint, func
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, UniqueConstraint, func
+from sqlalchemy.orm import relationship, Mapped, mapped_column
 
 from app.models.base import Base
 from app.models.mixins import TimestampMixin
 from app.models.peca import Peca  # noqa
 from app.models.usuario import Usuario  # noqa
+import datetime
 
 
 class StatusConferencia(str, enum.Enum):
@@ -23,17 +24,17 @@ class TagLida(Base):
     rfid_uuid = Column(String, nullable=False, unique=True)
 
 
-class Leitura(Base):
+class Leitura(Base, TimestampMixin):
     __tablename__ = "leitura"
-    id = Column(Integer, primary_key=True, index=True)
-    produto_id = Column(Integer, ForeignKey("pecas.id"), nullable=False)
-    conferencia_id = Column(Integer, ForeignKey("conferencia.id"), nullable=False)
-    codigo_categoria = Column(String, nullable=False)
-    quantidade = Column(Integer, default=0)
-    ultima_leitura_em = Column(DateTime(timezone=True), server_default=func.now())
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    produto_id: Mapped[int] = mapped_column(ForeignKey("pecas.id"), nullable=False)
+    conferencia_id: Mapped[int] = mapped_column(ForeignKey("conferencia.id"), nullable=False)
+    codigo_categoria: Mapped[str] = mapped_column(nullable=False)
+    quantidade: Mapped[int] = mapped_column(default=0)
+    ultima_leitura_em: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
-    produto = relationship("Peca")
-    conferencia = relationship("Conferencia", back_populates="leituras")
+    produto: Mapped["Peca"] = relationship("Peca")
+    conferencia: Mapped["Conferencia"] = relationship("Conferencia", back_populates="leituras")
 
     __table_args__ = (
         UniqueConstraint(
@@ -42,25 +43,23 @@ class Leitura(Base):
     )
 
 
-class Evento(Base):
+class Evento(Base, TimestampMixin):
     __tablename__ = "evento"
-    id = Column(Integer, primary_key=True, index=True)
-    tipo_evento = Column(String, nullable=False)
-    descricao = Column(String, nullable=False)
-    ocorreu_em = Column(DateTime(timezone=True), nullable=False)
-    conferencia_id = Column(Integer, ForeignKey("conferencia.id"))
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    tipo_evento: Mapped[str] = mapped_column(nullable=False)
+    descricao: Mapped[str] = mapped_column(nullable=False)
+    ocorreu_em: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    conferencia_id: Mapped[int] = mapped_column(ForeignKey("conferencia.id"))
 
-    conferencia = relationship("Conferencia")
+    conferencia: Mapped["Conferencia"] = relationship("Conferencia")
 
 
-class Conferencia(TimestampMixin, Base):
+class Conferencia(Base, TimestampMixin):
     __tablename__ = "conferencia"
-    id = Column(Integer, primary_key=True, index=True)
-    id_funcionario = Column(Integer, ForeignKey("usuarios.id"))
-    iniciada_em = Column(DateTime(timezone=True), server_default=func.now())
-    finalizada_em = Column(DateTime(timezone=True), nullable=True)
-    status = Column(Enum(StatusConferencia), nullable=False, default=StatusConferencia.INICIADA)
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    id_funcionario: Mapped[int] = mapped_column(ForeignKey("usuarios.id"))
+    status: Mapped[StatusConferencia] = mapped_column(nullable=False, default=StatusConferencia.INICIADA)
 
-    funcionario = relationship("Usuario")
+    funcionario: Mapped["Usuario"] = relationship("Usuario")
     leituras = relationship("Leitura", back_populates="conferencia")
     eventos = relationship("Evento", back_populates="conferencia")

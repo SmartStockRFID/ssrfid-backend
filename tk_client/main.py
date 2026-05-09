@@ -4,16 +4,17 @@ from tkinter import messagebox, ttk
 
 import requests
 
-API_URL = "http://localhost:8000/pecas"
-ETIQUETAS_URL = "http://localhost:8000/pecas/etiquetas"
-LOGIN_URL = "http://localhost:8000/auth/login"
-USUARIOS_URL = "http://localhost:8000/usuarios"
+BASE_URL = "http://localhost:8000"
+
+API_URL = f"{BASE_URL}/produtos"
+LOGIN_URL = f"{BASE_URL}/auth/login"
+USUARIOS_URL = f"{BASE_URL}/usuarios"
 
 
-class EstoqueApp:
+class StockApp:
     def __init__(self, root):
         self.root = root
-        self.root.title("Estoque Toyota Newland")
+        self.root.title("SmartStock Backend")
         self.root.geometry("900x500")
         self.token = None
         self.user_role = None
@@ -41,14 +42,7 @@ class EstoqueApp:
             if resp.status_code == 200:
                 data = resp.json()
                 self.token = data["access_token"]
-
-                # Abordagem alternativa: usar o username para determinar o role
-                # Se for 'admin', assume role de administrador
-                if username == "admin":
-                    self.user_role = "admin"
-                else:
-                    # Para outros usuários, assume role padrão
-                    self.user_role = "user"
+                self.user_role = data["user"]["role"]
 
                 self.login_win.destroy()
                 self.search_var = tk.StringVar()
@@ -376,5 +370,5 @@ class EstoqueApp:
 
 if __name__ == "__main__":
     root = tk.Tk()
-    app = EstoqueApp(root)
+    app = StockApp(root)
     root.mainloop()
