@@ -1,4 +1,4 @@
-🌎 [English](README.md) | 🇧🇷 [Português](https://www.google.com/search?q=README.pt-br.md)
+🌎 [English](README.md) | 🇧🇷 [Português](README.pt-br.md)
 
 # Inventory Control API - (Smart Stock Project)
 
